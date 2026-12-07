@@ -21,6 +21,18 @@ jobs:
         run: |
           flutter create --platforms=android --project-name print_colors --org com.gr8meow .
           rm -rf test
+      - name: Force compileSdk 36 on all plugins (fixes file_picker AAR metadata error)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/compilesdk.gradle << 'EOF'
+          allprojects {
+            afterEvaluate { p ->
+              if (p.hasProperty('android')) {
+                p.android.compileSdk = 36
+              }
+            }
+          }
+          EOF
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
